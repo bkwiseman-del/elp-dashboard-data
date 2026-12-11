@@ -11,7 +11,7 @@ main{display:flex;flex-direction:column;gap:8px}
 #track{position:relative;height:118px;flex:none}
 #track svg{display:block;width:100%;height:100%;overflow:visible}
 .mo{font-size:11px;font-weight:700;fill:var(--muted);letter-spacing:.06em}
-.dot{cursor:pointer}
+.dot{cursor:pointer;transform-box:fill-box;transform-origin:center bottom}
 .dot circle.d{stroke:#fff;stroke-width:2}
 .dot text{font-size:11px;font-weight:800;fill:#fff;pointer-events:none}
 .dot .ring{fill:none;stroke:var(--navy);stroke-width:2;opacity:0}
@@ -104,6 +104,7 @@ function select(i) {
 addEventListener("keydown", ev => { if (ev.key==="ArrowRight") select(sel+1); if (ev.key==="ArrowLeft") select(sel-1); });
 addEventListener("resize", drawTrack);
 drawTrack(); select(0);
+TS.reveal(document.querySelector("main"), [...track.querySelectorAll(".dot"), card], 80);
 </script>
 </body>
 </html>

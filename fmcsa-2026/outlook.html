@@ -56,7 +56,8 @@ cards.forEach(cd => {
 const pri = [["ELD technical specifications","Builds on FMCSA's plan to tighten ELD self-certification."],["CDL standards","Follows the non-domiciled CDL rule and this year's revocations."],["Broker transparency","The revised proposal is open for comment until Feb. 8."]];
 const pills = document.getElementById("pills");
 pri.forEach(([p,n]) => pills.append(TS.h("div",{class:"pill"},`<b>${p}</b><span>${n}</span>`)));
-TS.onVisible(host, () => counters.forEach(([cd,n]) => { const b = cd.el.querySelector(".cnt b"); if (b) TS.countUp(b, n, 900); }));
+TS.reveal(document.querySelector("main"), [...host.children, document.querySelector(".pri")], 120,
+  () => counters.forEach(([cd,n]) => { const b = cd.el.querySelector(".cnt b"); if (b) TS.countUp(b, n, 900); }));
 </script>
 </body>
 </html>

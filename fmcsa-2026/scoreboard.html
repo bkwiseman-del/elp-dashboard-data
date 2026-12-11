@@ -43,7 +43,7 @@ const nums = tiles.map(t => {
   wrap.appendChild(el);
   return el.querySelector(".num");
 });
-TS.onVisible(wrap, () => tiles.forEach((t,i) => setTimeout(() => TS.countUp(nums[i], t.n, 1400), i*150)));
+TS.reveal(wrap, [...wrap.children], 120, () => tiles.forEach((t,i) => setTimeout(() => TS.countUp(nums[i], t.n, 1400), i*120)));
 </script>
 </body>
 </html>
