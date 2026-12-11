@@ -31,20 +31,36 @@ const TS = (() => {
   }
   const hideTip = () => tip.classList.remove("on");
   // Run fn once the chart scrolls into view on the article page.
+  // Inside an embedded iframe the observer measures against the article's
+  // own viewport, so this waits until the reader actually reaches the chart.
+  // The fallback fires only when the observer never reports at all.
   function onVisible(el, fn) {
     if (reduced || !("IntersectionObserver" in window)) return fn(true);
-    let done = false;
+    let done = false, heard = false;
     const io = new IntersectionObserver(es => {
-      if (!done && es.some(e => e.isIntersecting)) { done = true; io.disconnect(); fn(false); }
-    }, { threshold: 0.35 });
+      heard = true;
+      if (!done && es.some(e => e.isIntersecting && e.intersectionRatio >= 0.3)) { done = true; io.disconnect(); fn(false); }
+    }, { threshold: [0, 0.3, 0.6] });
     io.observe(el);
-    setTimeout(() => { if (!done) { done = true; io.disconnect(); fn(false); } }, 6000);
+    setTimeout(() => { if (!done && !heard) { done = true; io.disconnect(); fn(false); } }, 2500);
+  }
+  // Fade and lift items into place, one after another, when root scrolls into view.
+  function reveal(root, items, stagger = 90, then) {
+    if (reduced || !("IntersectionObserver" in window)) { if (then) then(true); return; }
+    root.classList.add("pre");
+    items.forEach((it, i) => { it.classList.add("rise"); it.style.transitionDelay = (i * stagger) + "ms"; });
+    onVisible(root, () => {
+      requestAnimationFrame(() => root.classList.remove("pre"));
+      setTimeout(() => items.forEach(it => it.style.transitionDelay = ""), items.length * stagger + 700);
+      if (then) then(false);
+    });
   }
   function countUp(el, to, ms = 1300, prefix = "", suffix = "") {
     if (reduced) { el.textContent = prefix + fmt(to) + suffix; return; }
-    const t0 = performance.now();
+    let t0 = null;
     const step = t => {
-      const p = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - p, 3);
+      if (t0 === null) t0 = t;
+      const p = Math.min(1, Math.max(0, (t - t0) / ms)), e = 1 - Math.pow(1 - p, 3);
       el.textContent = prefix + fmt(to * e) + suffix;
       if (p < 1) requestAnimationFrame(step);
     };
@@ -56,5 +72,5 @@ const TS = (() => {
       onChange(b.dataset.v);
     }));
   }
-  return { s, h, fmt, showTip, hideTip, onVisible, countUp, seg, reduced };
+  return { s, h, fmt, showTip, hideTip, onVisible, reveal, countUp, seg, reduced };
 })();
