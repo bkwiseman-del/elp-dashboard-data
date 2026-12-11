@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FMCSA's 2026 scoreboard | Trucksafe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="common.css">
+<style>
+.tiles{height:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.tile{position:relative;background:var(--cream);border-radius:12px;padding:20px 16px 16px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s;outline:none}
+.tile::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:var(--c)}
+.tile:hover,.tile:focus-visible,.tile.open{transform:translateY(-3px);box-shadow:0 12px 26px rgba(26,37,64,.13)}
+.kick{font-size:12px;font-weight:700;color:var(--c);text-transform:uppercase;letter-spacing:.06em;min-height:16px}
+.num{font-size:clamp(28px,5.2vw,42px);font-weight:800;line-height:1.05;margin-top:4px;letter-spacing:-.02em}
+.lab{font-size:clamp(13px,1.9vw,16px);line-height:1.38;margin-top:10px;font-weight:500}
+.more{position:absolute;left:16px;right:16px;bottom:14px;top:auto;font-size:clamp(12px,1.6vw,13.5px);line-height:1.45;color:var(--ink);opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s;border-top:1px solid #E6DED2;padding-top:9px}
+.more a{color:var(--c);font-weight:600}
+.tile:hover .more,.tile:focus-visible .more,.tile.open .more{opacity:1;transform:none}
+.hint{margin-left:auto;font-size:11px;color:var(--muted);white-space:nowrap}
+@media (max-width:700px){.tiles{grid-template-columns:repeat(2,1fr);gap:10px}.tile{padding:14px 12px 12px}.more{left:12px;right:12px;bottom:10px}.lab{margin-top:6px}}
+@media (max-width:700px){.tile:hover .lab,.tile.open .lab{opacity:0}.more{top:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head"><div><h1>FMCSA's 2026 scoreboard</h1><p class="sub">Running totals the agency reports since April 2025. Hover or tap a number for the backstory.</p></div></div>
+  <main><div class="tiles" id="tiles"></div></main>
+  <div class="foot"><span>Sources: <a href="https://www.fmcsa.dot.gov/newsroom/trumps-transportation-department-moves-combat-trucking-fraud-increased-freight-broker" target="_blank" rel="noopener">FMCSA, Dec. 9, 2026</a>; <a href="https://www.fmcsa.dot.gov/newsroom/trumps-transportation-secretary-sean-p-duffy-yanks-133-illegal-electronic-logging-devices" target="_blank" rel="noopener">FMCSA, Nov. 12, 2026</a>; <a href="https://tpr.fmcsa.dot.gov/" target="_blank" rel="noopener">Training Provider Registry</a></span><a class="brand" href="https://trucksafe.com" target="_blank" rel="noopener">TRUCKSAFE</a></div>
+</div>
+<script src="common.js"></script>
+<script>
+const tiles = [
+  {n:34000, kick:"", lab:"drivers placed out of service for English proficiency", c:"var(--blue)",
+   more:"Up from 19,045 on Mar. 19. Inspectors enforce § 391.11(b)(2) under FMCSA's June 2025 policy."},
+  {n:31000, kick:"More than", lab:"illegally issued CDLs revoked", c:"var(--orange)",
+   more:"28,000 by May 1. The non-domiciled CDL final rule took effect Mar. 16."},
+  {n:10000, kick:"Nearly", lab:"driving schools shut down", c:"var(--teal)",
+   more:"The registry shows 10,095 provider locations removed and 18,367 still active."},
+  {n:133, kick:"In one day", lab:"ELDs pulled off the market, the largest revocation ever", c:"var(--navy)",
+   more:"Nov. 12: 121 revoked, 12 withdrawn. Replace a revoked device by Jan. 12, 2027."}
+];
+const wrap = document.getElementById("tiles");
+const nums = tiles.map(t => {
+  const el = TS.h("div", {class:"tile", tabindex:"0", style:`--c:${t.c}`, "aria-label":`${t.kick} ${TS.fmt(t.n)} ${t.lab}. ${t.more}`});
+  el.innerHTML = `<div class="kick">${t.kick}</div><div class="num">0</div><div class="lab">${t.lab}</div><div class="more">${t.more}</div>`;
+  el.addEventListener("click", () => { const o = el.classList.contains("open"); wrap.querySelectorAll(".tile").forEach(x=>x.classList.remove("open")); if(!o) el.classList.add("open"); });
+  wrap.appendChild(el);
+  return el.querySelector(".num");
+});
+TS.onVisible(wrap, () => tiles.forEach((t,i) => setTimeout(() => TS.countUp(nums[i], t.n, 1400), i*150)));
+</script>
+</body>
+</html>

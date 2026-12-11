@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Roadcheck 2026: the year's themes showed up at roadside | Trucksafe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="common.css">
+<style>
+main{display:flex;flex-direction:column;gap:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;flex:none}
+.stat{background:var(--cream);border-radius:10px;padding:10px 12px}
+.stat b{display:block;font-size:clamp(19px,3.4vw,26px);font-weight:800;letter-spacing:-.01em}
+.stat span{font-size:12px;color:var(--muted);font-weight:500;line-height:1.3;display:block;margin-top:2px}
+.bars{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-around}
+.r{display:grid;grid-template-columns:minmax(110px,30%) 1fr;align-items:center;gap:12px;cursor:default}
+.r .n{font-size:clamp(12.5px,1.9vw,15px);font-weight:600;text-align:right;line-height:1.25}
+.r .t{position:relative;height:clamp(22px,4.2vh,30px)}
+.r .b{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--c);border-radius:0 5px 5px 0;transition:width 1.1s cubic-bezier(.3,.7,.2,1)}
+.r .v{position:absolute;top:50%;transform:translateY(-50%);font-size:clamp(13px,2vw,16px);font-weight:800;white-space:nowrap;opacity:0;transition:opacity .4s .8s}
+.r:hover .b{filter:brightness(.92)}
+.key{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:7px;flex:none}
+.key i{width:12px;height:12px;border-radius:3px;background:var(--orange);flex:none}
+@media (max-width:560px){.stat span{font-size:11px}.r{gap:8px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head"><div><h1>Roadcheck 2026: the year's themes showed up at roadside</h1><p class="sub">Top driver out-of-service violations, CVSA International Roadcheck, May 12-14, 2026</p></div></div>
+  <main>
+    <div class="stats">
+      <div class="stat"><b data-n="54575">0</b><span>inspections in 72 hours</span></div>
+      <div class="stat"><b data-n="3184">0</b><span>drivers placed out of service (5.8%)</span></div>
+      <div class="stat"><b data-n="10350">0</b><span>vehicles placed out of service (19%)</span></div>
+    </div>
+    <div class="bars" id="bars"></div>
+    <div class="key"><i></i>Tied to a 2026 FMCSA priority: medical certification, CDL integrity, English proficiency</div>
+  </main>
+  <div class="foot"><span>Source: <a href="https://cvsa.org/news/2026-roadcheck-results" target="_blank" rel="noopener">CVSA 2026 International Roadcheck results</a>.</span><a class="brand" href="https://trucksafe.com" target="_blank" rel="noopener">TRUCKSAFE</a></div>
+</div>
+<script src="common.js"></script>
+<script>
+const rows = [
+  ["No medical card",1072,"Medical certification","With the paper card exemption over, a CDL driver's medical status lives on the MVR."],
+  ["Hours of service",929,"","The second most common driver out-of-service violation."],
+  ["No CDL",620,"CDL integrity","Ties to FMCSA's 2026 push on CDL integrity, including the non-domiciled CDL rule."],
+  ["English proficiency",361,"English proficiency","Enforced at roadside under FMCSA's 2025 policy."],
+  ["False records of duty status",266,"","This year's Roadcheck focus area was ELD tampering and falsification."]
+];
+const max = 1400, wrap = document.getElementById("bars");
+const els = rows.map(([n,v,pri,note]) => {
+  const c = pri ? "var(--orange)" : "var(--light)";
+  const r = TS.h("div",{class:"r",tabindex:"0","aria-label":`${n}: ${TS.fmt(v)} violations`});
+  r.innerHTML = `<div class="n">${n}</div><div class="t"><div class="b" style="--c:${c}"></div><div class="v">${TS.fmt(v)}</div></div>`;
+  const show = ev => { const b = r.querySelector(".b").getBoundingClientRect(); TS.showTip(`<div class="k">${n}</div><b>${TS.fmt(v)}</b> driver out-of-service violations${pri?`<div style="margin-top:4px;color:#F3B48F;font-weight:600">2026 priority: ${pri}</div>`:""}<div style="margin-top:4px;color:#D5DBE7">${note}</div>`, b.right, b.top); };
+  r.addEventListener("mouseenter",show); r.addEventListener("focus",show); r.addEventListener("click",show);
+  r.addEventListener("mouseleave",TS.hideTip); r.addEventListener("blur",TS.hideTip);
+  wrap.append(r); return [r,v];
+});
+function place(){ els.forEach(([r,v])=>{ const pct=v/max*100; r.querySelector(".v").style.left=`calc(${pct}% + 8px)`; }); }
+place();
+TS.onVisible(wrap, () => {
+  els.forEach(([r,v],i)=>setTimeout(()=>{ r.querySelector(".b").style.width=(v/max*100)+"%"; r.querySelector(".v").style.opacity=1; }, i*110));
+  document.querySelectorAll(".stat b").forEach(b=>TS.countUp(b,+b.dataset.n,1200));
+});
+</script>
+</body>
+</html>
