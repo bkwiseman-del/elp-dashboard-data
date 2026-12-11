@@ -3,25 +3,26 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>What carriers face in 2027 | Trucksafe</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="common.css">
 <style>
-main{display:flex;flex-direction:column;gap:12px}
-.cards{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.cd{position:relative;background:var(--cream);border-radius:12px;padding:18px 14px 14px;overflow:hidden;display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s;outline:none}
-.cd::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:var(--c)}
-.cd:hover,.cd:focus-visible{transform:translateY(-3px);box-shadow:0 12px 26px rgba(26,37,64,.13)}
-.when{font-size:clamp(22px,3.6vw,30px);font-weight:800;color:var(--c);letter-spacing:-.01em;line-height:1.05}
-.cnt{display:inline-flex;align-items:baseline;gap:5px;margin-top:8px;background:#fff;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;color:var(--ink);align-self:flex-start;box-shadow:0 1px 2px rgba(26,37,64,.08)}
-.cnt b{font-size:15px}
-.what{font-size:clamp(13px,1.9vw,15.5px);line-height:1.4;margin-top:10px;font-weight:500}
-.why{font-size:12.5px;line-height:1.45;color:var(--muted);margin-top:auto;padding-top:10px}
-.pri{flex:none}
-.pri h3{font-size:11.5px;font-weight:800;color:var(--muted);letter-spacing:.07em;text-transform:uppercase}
-.pills{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:7px}
-.pill{background:var(--navy);color:#fff;border-radius:999px;text-align:center;font-weight:700;font-size:clamp(12px,1.9vw,15px);padding:10px 8px;cursor:default}
-.pill:hover{background:#26355a}
-@media (max-width:700px){.cards{grid-template-columns:repeat(2,1fr);gap:8px}.cd{padding:14px 11px 10px}.why{display:none}.pills{gap:6px}.pill{padding:8px 6px}}
+main{display:flex;flex-direction:column;gap:14px}
+.cards{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,1fr)}
+.cd{display:flex;flex-direction:column;padding:2px 16px 6px;border-left:1px solid var(--rule)}
+.cd:first-child{border-left:0;padding-left:0}
+.when{font-size:clamp(24px,3.8vw,32px);font-weight:800;color:var(--navy);letter-spacing:-.01em;line-height:1.05}
+.cnt{margin-top:6px;font-size:12px;font-weight:700;color:var(--rust);text-transform:uppercase;letter-spacing:.07em}
+.cnt b{font-weight:800}
+.bar{width:28px;height:3px;background:var(--orange);margin-top:10px}
+.what{font-size:clamp(13.5px,1.9vw,15.5px);line-height:1.4;margin-top:10px;font-weight:600}
+.why{font-size:12.5px;line-height:1.5;color:var(--muted);margin-top:auto;padding-top:10px}
+.pri{flex:none;border-top:1px solid var(--navy);padding-top:9px}
+.pri h3{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.09em;text-transform:uppercase}
+.pills{display:grid;grid-template-columns:repeat(3,1fr);margin-top:6px}
+.pill{padding:0 14px;border-left:1px solid var(--rule)}
+.pill:first-child{border-left:0;padding-left:0}
+.pill b{display:block;font-size:clamp(13px,1.9vw,15px);color:var(--navy);font-weight:700}
+.pill span{display:block;font-size:12px;color:var(--muted);line-height:1.4;margin-top:2px}
+@media (max-width:700px){.cards{grid-template-columns:repeat(2,1fr);grid-template-rows:1fr 1fr}.cd{padding:2px 10px 8px}.cd:nth-child(odd){border-left:0;padding-left:0}.cd:nth-child(n+3){border-top:1px solid var(--rule);padding-top:8px}.why{display:none}.pill{padding:0 8px}.pill span{display:none}}
 </style>
 </head>
 <body>
@@ -29,32 +30,32 @@ main{display:flex;flex-direction:column;gap:12px}
   <div class="head"><div><h1>What carriers face in 2027</h1><p class="sub">Dates already on the calendar, and the rules FMCSA says come next</p></div></div>
   <main>
     <div class="cards" id="cards"></div>
-    <div class="pri"><h3>FMCSA's named rulemaking priorities</h3><div class="pills" id="pills"></div></div>
+    <div class="pri"><h3>FMCSA's named rulemaking priorities, Dec. 8</h3><div class="pills" id="pills"></div></div>
   </main>
   <div class="foot"><span>Sources: <a href="https://eld.fmcsa.dot.gov/Support/NewsAndEvents" target="_blank" rel="noopener">FMCSA ELD registry</a>; FMCSA releases of <a href="https://www.fmcsa.dot.gov/newsroom/fmcsa-advances-hours-service-pilot-programs-americas-truck-drivers" target="_blank" rel="noopener">Aug. 27</a> and <a href="https://www.fmcsa.dot.gov/newsroom/trumps-transportation-department-moves-combat-trucking-fraud-increased-freight-broker" target="_blank" rel="noopener">Dec. 9, 2026</a>; <a href="https://www.federalregister.gov/documents/2026/08/10/2026-16288/english-language-proficiency-out-of-service-criteria" target="_blank" rel="noopener">91 FR 51422</a>; <a href="https://www.iru.org/news-resources/newsroom/fmcsa-regulatory-agenda-2026-review-and-2027-outlook" target="_blank" rel="noopener">IRU webinar summary, Dec. 8</a>.</span><a class="brand" href="https://trucksafe.com" target="_blank" rel="noopener">TRUCKSAFE</a></div>
 </div>
 <script src="common.js"></script>
 <script>
 const cards = [
-  {when:"Jan. 12", date:"2027-01-12", c:"var(--blue)", what:"Deadline to replace the ELDs FMCSA revoked on Nov. 12", why:"After that date, a driver on a revoked device is operating without an ELD under § 395.8."},
-  {when:"Feb. 8", date:"2027-02-08", c:"var(--orange)", what:"Comments due on the broker transparency proposal", why:"Comments go to Docket FMCSA-2023-0257."},
-  {when:"2027", c:"var(--teal)", tag:"Pilots launch", what:"Flexible Sleeper Berth and Split Duty Period pilots launch", why:"256 drivers in each program. Everyone else stays on Part 395."},
-  {when:"Pending", c:"var(--navy)", tag:"Final rule", what:"Final rule making English proficiency an out-of-service violation", why:"Comments closed Oct. 9. Until then, the 2025 enforcement policy applies."}
+  {when:"Jan. 12", date:"2027-01-12", what:"Deadline to replace the ELDs FMCSA revoked on Nov. 12", why:"After that date, a driver on a revoked device is operating without an ELD under § 395.8."},
+  {when:"Feb. 8", date:"2027-02-08", what:"Comments due on the broker transparency proposal", why:"Comments go to Docket FMCSA-2023-0257."},
+  {when:"2027", tag:"Pilots launch", what:"Flexible Sleeper Berth and Split Duty Period pilots launch", why:"256 drivers in each program. Everyone else stays on Part 395."},
+  {when:"Pending", tag:"Final rule", what:"Final rule making English proficiency an out-of-service violation", why:"Comments closed Oct. 9. Until then, the 2025 enforcement policy applies."}
 ];
 const today = new Date(); today.setHours(0,0,0,0);
 const daysTo = iso => { const [y,m,d] = iso.split("-").map(Number); return Math.round((new Date(y,m-1,d) - today)/864e5); };
 const host = document.getElementById("cards"), counters = [];
 cards.forEach(cd => {
-  const el = TS.h("div",{class:"cd",tabindex:"0",style:`--c:${cd.c}`});
+  const el = TS.h("div",{class:"cd"});
   let badge = `<span class="cnt">${cd.tag}</span>`;
   if (cd.date) { const n = daysTo(cd.date); badge = n > 0 ? `<span class="cnt"><b>${n}</b> days away</span>` : n === 0 ? `<span class="cnt">Today</span>` : `<span class="cnt">Passed</span>`; if (n > 0) counters.push([cd, n]); }
-  el.innerHTML = `<div class="when" style="${cd.c==="var(--navy)"?"color:var(--ink)":""}">${cd.when}</div>${badge}<div class="what">${cd.what}</div><div class="why">${cd.why}</div>`;
+  el.innerHTML = `<div class="when">${cd.when}</div>${badge}<div class="bar"></div><div class="what">${cd.what}</div><div class="why">${cd.why}</div>`;
   el.setAttribute("aria-label", `${cd.when}: ${cd.what}. ${cd.why}`);
   host.append(el); cd.el = el;
 });
 const pri = [["ELD technical specifications","Builds on FMCSA's plan to tighten ELD self-certification."],["CDL standards","Follows the non-domiciled CDL rule and this year's revocations."],["Broker transparency","The revised proposal is open for comment until Feb. 8."]];
 const pills = document.getElementById("pills");
-pri.forEach(([p,n]) => { const el = TS.h("div",{class:"pill",tabindex:"0"},p); const show=()=>{const r=el.getBoundingClientRect();TS.showTip(`<div class="k">Named Dec. 8</div>${n}`, r.left+r.width/2, r.top);}; el.addEventListener("mouseenter",show); el.addEventListener("focus",show); el.addEventListener("click",show); el.addEventListener("mouseleave",TS.hideTip); el.addEventListener("blur",TS.hideTip); pills.append(el); });
+pri.forEach(([p,n]) => pills.append(TS.h("div",{class:"pill"},`<b>${p}</b><span>${n}</span>`)));
 TS.onVisible(host, () => counters.forEach(([cd,n]) => { const b = cd.el.querySelector(".cnt b"); if (b) TS.countUp(b, n, 900); }));
 </script>
 </body>

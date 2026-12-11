@@ -3,34 +3,32 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>2026 at FMCSA: the moves that mattered | Trucksafe</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="common.css">
 <style>
-main{display:flex;flex-direction:column;gap:10px}
-.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--muted);font-weight:600}
-.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:11px;height:11px;border-radius:50%;background:var(--c)}
+main{display:flex;flex-direction:column;gap:8px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12px;color:var(--muted);font-weight:600}
+.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:10px;height:10px;border-radius:50%;background:var(--c)}
 #track{position:relative;height:118px;flex:none}
 #track svg{display:block;width:100%;height:100%;overflow:visible}
-.mo{font-size:11px;font-weight:700;fill:var(--muted);letter-spacing:.04em}
-.dot{cursor:pointer;transition:transform .15s}
-.dot circle.d{stroke:#fff;stroke-width:3}
+.mo{font-size:11px;font-weight:700;fill:var(--muted);letter-spacing:.06em}
+.dot{cursor:pointer}
+.dot circle.d{stroke:#fff;stroke-width:2}
 .dot text{font-size:11px;font-weight:800;fill:#fff;pointer-events:none}
-.dot .ring{fill:none;stroke-width:2.5;opacity:0;transition:opacity .2s}
+.dot .ring{fill:none;stroke:var(--navy);stroke-width:2;opacity:0}
 .dot.sel .ring{opacity:1}
-.card{flex:1;min-height:0;background:var(--cream);border-radius:12px;padding:16px 18px 14px;position:relative;overflow:hidden;display:flex;flex-direction:column}
-.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--c)}
-.meta{font-size:12px;font-weight:700;color:var(--c);text-transform:uppercase;letter-spacing:.05em}
-.card h2{font-size:clamp(17px,2.6vw,22px);font-weight:800;line-height:1.22;margin-top:6px}
-.card p{font-size:clamp(13px,1.9vw,15px);line-height:1.5;margin-top:8px;max-width:62ch}
-.card .go{margin-top:auto;display:flex;align-items:center;gap:10px;padding-top:10px}
-.card a.src{font-size:13px;font-weight:700;color:var(--c);text-decoration:none}
+.card{flex:1;min-height:0;border-top:1px solid var(--navy);padding:12px 0 4px;display:flex;flex-direction:column}
+.meta{font-size:11.5px;font-weight:700;color:var(--rust);text-transform:uppercase;letter-spacing:.08em}
+.card h2{font-size:clamp(18px,2.7vw,23px);font-weight:700;line-height:1.22;margin-top:6px;color:var(--navy)}
+.card p{font-size:clamp(13.5px,1.9vw,15.5px);line-height:1.55;margin-top:8px;max-width:64ch}
+.card .go{margin-top:auto;display:flex;align-items:center;gap:10px;padding-top:10px;border-top:1px solid var(--hair)}
+.card a.src{font-size:13px;font-weight:700;color:var(--rust);text-decoration:none}
 .card a.src:hover{text-decoration:underline}
 .nav{margin-left:auto;display:flex;gap:6px}
-.nav button{font:inherit;width:34px;height:34px;border-radius:50%;border:1.5px solid #E2D9CB;background:#fff;color:var(--ink);font-size:16px;font-weight:700;cursor:pointer}
-.nav button:hover{border-color:var(--ink)}
-.fade{animation:fd .25s ease}
-@media (max-width:560px){.legend{display:none}#track{height:108px}.card{padding:12px 14px 10px 16px}.card h2{font-size:16px;margin-top:4px}.card p{font-size:12.5px;line-height:1.45;margin-top:5px}.meta{font-size:11px}.nav button{width:30px;height:30px}}
-@keyframes fd{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.nav button{font:inherit;width:32px;height:32px;border-radius:2px;border:1px solid var(--rule);background:#fff;color:var(--navy);font-size:16px;font-weight:700;cursor:pointer}
+.nav button:hover{border-color:var(--navy)}
+.fade{animation:fd .2s ease}
+@media (max-width:560px){.legend{display:none}#track{height:108px}.card{padding-top:10px}.card h2{font-size:16.5px;margin-top:4px}.card p{font-size:13px;line-height:1.45;margin-top:5px}.meta{font-size:10.5px}.nav button{width:30px;height:30px}}
+@keyframes fd{from{opacity:0}to{opacity:1}}
 </style>
 </head>
 <body>
@@ -45,7 +43,7 @@ main{display:flex;flex-direction:column;gap:10px}
 </div>
 <script src="common.js"></script>
 <script>
-const CAT = {cred:["Driver credentials","#D9692B"], hos:["Hours of service and ELDs","#2F62B0"], reg:["Registration and brokers","#169C86"]};
+const CAT = {cred:["Driver credentials","#DD8157"], hos:["Hours of service and ELDs","#363B57"], reg:["Registration and brokers","#7D8FB8"]};
 const EV = [
  ["2026-02-13","cred","Non-domiciled CDL final rule","Published at 91 FR 7044 and effective March 16. New non-domiciled CLPs and CDLs go only to drivers in H-2A, H-2B or E-2 status, and the license expires with the driver's immigration document.","Read the final rule","https://www.federalregister.gov/documents/2026/02/13/2026-02965/restoring-integrity-to-the-issuance-of-non-domiciled-commercial-drivers-licenses-cdl"],
  ["2026-04-11","cred","Paper medical card exemption","CDL drivers could carry a paper medical certificate for up to 60 days while states caught up with the National Registry integration. The exemption ran April 11 to Oct. 11 and has ended, so the MVR is where you confirm medical status.","Read the exemption","https://www.fmcsa.dot.gov/newsroom/fmcsa-issues-temporary-exemption-support-nrii-transition"],
@@ -69,11 +67,11 @@ function drawTrack() {
   const X = d => pad + (D(d).getTime()-x0)/(x1-x0)*(W-2*pad);
   const svg = TS.s("svg",{viewBox:`0 0 ${W} ${H}`,role:"group","aria-label":"Timeline of 2026 FMCSA actions"});
   track.append(svg);
-  svg.append(TS.s("line",{x1:pad,x2:W-pad,y1:base,y2:base,stroke:"#1A2540","stroke-width":3,"stroke-linecap":"round"}));
+  svg.append(TS.s("line",{x1:pad,x2:W-pad,y1:base,y2:base,stroke:"#363B57","stroke-width":2,"stroke-linecap":"butt"}));
   const step = W < 560 ? 2 : 1;
   for (let mth=0; mth<12; mth++) {
     const md = `2026-${String(mth+1).padStart(2,"0")}-01`, x = X(md);
-    svg.append(TS.s("line",{x1:x,x2:x,y1:base-4,y2:base+4,stroke:"#1A2540","stroke-width":2}));
+    svg.append(TS.s("line",{x1:x,x2:x,y1:base-4,y2:base+4,stroke:"#363B57","stroke-width":1.5}));
     if (mth % step === 0) svg.append(TS.s("text",{x:x+ (W-2*pad)/24,y:base+18,"text-anchor":"middle",class:"mo"}, D(md).toLocaleDateString("en-US",{month:"short",timeZone:"UTC"}).toUpperCase()));
   }
   // stagger dots that sit too close together into lanes above the line
@@ -84,8 +82,8 @@ function drawTrack() {
     lanes[L] = x;
     const cy = base - lift - L*laneH, c = CAT[e[1]][1];
     const g = TS.s("g",{class:"dot"+(i===sel?" sel":""),tabindex:"0",role:"button","aria-label":`${dlabel(e[0])}: ${e[2]}`});
-    g.append(TS.s("line",{x1:x,x2:x,y1:base,y2:cy+R,stroke:"#C9CED8","stroke-width":2}));
-    g.append(TS.s("circle",{cx:x,cy,r:R+5,class:"ring",stroke:c}));
+    g.append(TS.s("line",{x1:x,x2:x,y1:base,y2:cy+R,stroke:"#D9DBE3","stroke-width":1.5}));
+    g.append(TS.s("circle",{cx:x,cy,r:R+4,class:"ring"}));
     g.append(TS.s("circle",{cx:x,cy,r:R,fill:c,class:"d"}));
     g.append(TS.s("text",{x,y:cy+4,"text-anchor":"middle"}, i+1));
     g.addEventListener("click",()=>select(i));
@@ -98,8 +96,7 @@ function drawTrack() {
 function select(i) {
   TS.hideTip();
   sel = (i + EV.length) % EV.length; const e = EV[sel], [cn,c] = CAT[e[1]];
-  card.style.setProperty("--c", c);
-  card.innerHTML = `<div class="fade" style="display:flex;flex-direction:column;height:100%"><div class="meta">${dlabel(e[0])} · ${cn} · ${sel+1} of ${EV.length}</div><h2>${e[2]}</h2><p>${e[3]}</p><div class="go"><a class="src" href="${e[5]}" target="_blank" rel="noopener">${e[4]} →</a><div class="nav"><button aria-label="Previous" id="pv">‹</button><button aria-label="Next" id="nx">›</button></div></div></div>`;
+    card.innerHTML = `<div class="fade" style="display:flex;flex-direction:column;height:100%"><div class="meta">${dlabel(e[0])} · ${cn} · ${sel+1} of ${EV.length}</div><h2>${e[2]}</h2><p>${e[3]}</p><div class="go"><a class="src" href="${e[5]}" target="_blank" rel="noopener">${e[4]} →</a><div class="nav"><button aria-label="Previous" id="pv">‹</button><button aria-label="Next" id="nx">›</button></div></div></div>`;
   document.getElementById("pv").onclick = () => select(sel-1);
   document.getElementById("nx").onclick = () => select(sel+1);
   track.querySelectorAll(".dot").forEach((g,j)=>g.classList.toggle("sel", j===sel));

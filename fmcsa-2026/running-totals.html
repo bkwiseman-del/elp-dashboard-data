@@ -3,21 +3,20 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>The totals kept climbing all year | Trucksafe</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="common.css">
 <style>
-.ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
-.chip{font:inherit;font-size:12.5px;font-weight:600;color:var(--ink);background:#fff;border:1.5px solid var(--grid);border-radius:999px;padding:5px 11px 5px 9px;display:inline-flex;align-items:center;gap:7px;cursor:pointer}
-.chip i{width:12px;height:12px;border-radius:3px;background:var(--c)}
-.chip[aria-pressed=false]{color:#A3A9B5}.chip[aria-pressed=false] i{background:#D5D9E0}
+.ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin-top:12px}
+.chip{font:inherit;font-size:12.5px;font-weight:600;color:var(--ink);background:none;border:0;padding:2px 0;display:inline-flex;align-items:center;gap:7px;cursor:pointer}
+.chip i{width:16px;height:3px;background:var(--c)}
+.chip[aria-pressed=false]{color:#A9ACB8;text-decoration:line-through}.chip[aria-pressed=false] i{background:#D9DBE3}
 .ctrl .seg{margin-left:auto}
 #chart{position:absolute;inset:0}
 #chart svg{display:block;width:100%;height:100%}
 .ax{font-size:11.5px;fill:var(--muted)}
 .end{font-size:13px;font-weight:700;fill:var(--ink)}
-.line{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-.pt{stroke:#fff;stroke-width:2.5}
-.chip .sm{display:none}@media (max-width:620px){.chip .lg{display:none}.chip .sm{display:inline}.chip{font-size:11.5px;padding:4px 9px 4px 7px}}
+.line{fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.pt{stroke:#fff;stroke-width:2}
+.chip .sm{display:none}@media (max-width:620px){.chip .lg{display:none}.chip .sm{display:inline}.chip{font-size:12px}.ctrl{gap:4px 14px}}
 #tbl{position:absolute;inset:0;overflow:auto}
 </style>
 </head>
@@ -32,11 +31,11 @@
 <script>
 const SRC = {"2025-12-01":"FMCSA release, Dec. 1, 2025","2026-03-19":"ELP proposed rule, 91 FR 51422","2026-05-01":"DOT one-year report, May 1","2026-08-31":"Interagency announcement, Aug. 31","2026-12-09":"FMCSA release, Dec. 9"};
 const series = [
-  {key:"elp", name:"English proficiency out-of-service orders", short:"English proficiency OOS", c:"#2F62B0",
+  {key:"elp", name:"English proficiency out-of-service orders", short:"English proficiency OOS", c:"#363B57",
    pts:[["2026-03-19",19045],["2026-05-01",20000],["2026-08-31",28000],["2026-12-09",34000]]},
-  {key:"cdl", name:"Illegally issued CDLs revoked", short:"CDLs revoked", c:"#D9692B",
+  {key:"cdl", name:"Illegally issued CDLs revoked", short:"CDLs revoked", c:"#DD8157",
    pts:[["2026-05-01",28000],["2026-08-31",30000],["2026-12-09",31000]]},
-  {key:"tpr", name:"Training providers removed", short:"Training providers removed", c:"#169C86",
+  {key:"tpr", name:"Training providers removed", short:"Training providers removed", c:"#7D8FB8",
    pts:[["2025-12-01",3000],["2026-05-01",6800],["2026-08-31",8000],["2026-12-09",10000]]}
 ];
 const on = Object.fromEntries(series.map(s=>[s.key,true]));
@@ -61,12 +60,12 @@ function draw(animate) {
   const svg = TS.s("svg",{viewBox:`0 0 ${W} ${H}`,role:"img","aria-label":"Line chart of cumulative FMCSA enforcement totals in 2026"});
   host.append(svg);
   for (let v=0; v<=40000; v+=10000) {
-    svg.append(TS.s("line",{x1:m.l,x2:W-m.r,y1:Y(v),y2:Y(v),stroke:v?"#E3E6EC":"#C9CED8","stroke-width":1}));
+    svg.append(TS.s("line",{x1:m.l,x2:W-m.r,y1:Y(v),y2:Y(v),stroke:v?"#ECEDF1":"#363B57","stroke-width":1}));
     svg.append(TS.s("text",{x:m.l-8,y:Y(v)+4,"text-anchor":"end",class:"ax"}, v? v/1000+"K":"0"));
   }
   const ticks = W < 520 ? ["2025-12-01","2026-04-01","2026-08-01","2026-12-01"] : ["2025-12-01","2026-02-01","2026-04-01","2026-06-01","2026-08-01","2026-10-01","2026-12-01"];
   ticks.forEach(t => svg.append(TS.s("text",{x:X(D(t)),y:H-6,"text-anchor":"middle",class:"ax"}, new Date(t+"T12:00:00Z").toLocaleDateString("en-US",{month:"short",year:"2-digit",timeZone:"UTC"}).replace(" ", " '"))));
-  const cross = TS.s("line",{y1:m.t,y2:H-m.b,stroke:"#1A2540","stroke-width":1,"stroke-dasharray":"3 3",opacity:0});
+  const cross = TS.s("line",{y1:m.t,y2:H-m.b,stroke:"#363B57","stroke-width":1,"stroke-dasharray":"3 3",opacity:0});
   svg.append(cross);
   const ends = [];
   series.filter(s=>on[s.key]).forEach(s => {
@@ -75,7 +74,7 @@ function draw(animate) {
     svg.append(path);
     if (animate) { const L = Math.ceil(path.getTotalLength())+2; path.style.strokeDasharray = L; path.style.strokeDashoffset = L; requestAnimationFrame(()=>requestAnimationFrame(()=>{ path.style.transition="stroke-dashoffset 1.4s cubic-bezier(.3,.7,.2,1)"; path.style.strokeDashoffset = 0; })); }
     s.pts.forEach((p,i) => {
-      const c = TS.s("circle",{cx:X(D(p[0])),cy:Y(p[1]),r:5.5,fill:s.c,class:"pt"});
+      const c = TS.s("circle",{cx:X(D(p[0])),cy:Y(p[1]),r:4.5,fill:s.c,class:"pt"});
       if (animate) { c.style.opacity=0; c.style.transition=`opacity .3s ${0.25+i*0.3}s`; requestAnimationFrame(()=>requestAnimationFrame(()=>c.style.opacity=1)); }
       svg.append(c);
     });
@@ -93,7 +92,7 @@ function draw(animate) {
     const rows = series.filter(s=>on[s.key]).map(s=>{ const p=s.pts.find(p=>p[0]===best); return p?`<div class="row"><span class="sw" style="background:${s.c}"></span>${s.short}: <b style="font-size:13px">${TS.fmt(p[1])}</b></div>`:""; }).join("");
     if (!rows) { TS.hideTip(); return; }
     const top = Math.min(...series.filter(s=>on[s.key]).map(s=>{const p=s.pts.find(p=>p[0]===best);return p?Y(p[1]):H;}));
-    TS.showTip(`<div class="k">${label(best,true)}</div>${rows}<div style="color:#AEB8CC;font-size:11px;margin-top:3px">${SRC[best]}</div>`, r.left+X(D(best)), r.top+top);
+    TS.showTip(`<div class="k">${label(best,true)}</div>${rows}<div style="color:#B9BCCB;font-size:11px;margin-top:3px">${SRC[best]}</div>`, r.left+X(D(best)), r.top+top);
   };
   hit.addEventListener("mousemove",move); hit.addEventListener("touchstart",move,{passive:true}); hit.addEventListener("touchmove",move,{passive:true});
   hit.addEventListener("mouseleave",()=>{cross.setAttribute("opacity",0);TS.hideTip();});
