@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="common.css">
 <style>
 main{display:flex;flex-direction:column;gap:14px}
-.cards{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,1fr)}
+.cards{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);align-content:center}
 .cd{display:flex;flex-direction:column;padding:2px 16px 6px;border-left:1px solid var(--rule)}
 .cd:first-child{border-left:0;padding-left:0}
 .when{font-size:clamp(24px,3.8vw,32px);font-weight:800;color:var(--navy);letter-spacing:-.01em;line-height:1.05}
@@ -14,7 +14,7 @@ main{display:flex;flex-direction:column;gap:14px}
 .cnt b{font-weight:800}
 .bar{width:28px;height:3px;background:var(--orange);margin-top:10px}
 .what{font-size:clamp(13.5px,1.9vw,15.5px);line-height:1.4;margin-top:10px;font-weight:600}
-.why{font-size:12.5px;line-height:1.5;color:var(--muted);margin-top:auto;padding-top:10px}
+.why{font-size:12.5px;line-height:1.5;color:var(--muted);margin-top:10px}
 .pri{flex:none;border-top:1px solid var(--navy);padding-top:9px}
 .pri h3{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.09em;text-transform:uppercase}
 .pills{display:grid;grid-template-columns:repeat(3,1fr);margin-top:6px}
@@ -22,7 +22,7 @@ main{display:flex;flex-direction:column;gap:14px}
 .pill:first-child{border-left:0;padding-left:0}
 .pill b{display:block;font-size:clamp(13px,1.9vw,15px);color:var(--navy);font-weight:700}
 .pill span{display:block;font-size:12px;color:var(--muted);line-height:1.4;margin-top:2px}
-@media (max-width:700px){.cards{grid-template-columns:repeat(2,1fr);grid-template-rows:1fr 1fr}.cd{padding:2px 10px 8px}.cd:nth-child(odd){border-left:0;padding-left:0}.cd:nth-child(n+3){border-top:1px solid var(--rule);padding-top:8px}.why{display:none}.pill{padding:0 8px}.pill span{display:none}}
+@media (max-width:700px){.cards{grid-template-columns:repeat(2,1fr)}.cd{padding:2px 10px 8px}.cd:nth-child(odd){border-left:0;padding-left:0}.cd:nth-child(n+3){border-top:1px solid var(--rule);padding-top:8px}.why{display:none}.pill{padding:0 8px}.pill span{display:none}}
 </style>
 </head>
 <body>
