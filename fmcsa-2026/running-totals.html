@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The totals kept climbing all year | Trucksafe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="common.css">
+<style>
+.ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+.chip{font:inherit;font-size:12.5px;font-weight:600;color:var(--ink);background:#fff;border:1.5px solid var(--grid);border-radius:999px;padding:5px 11px 5px 9px;display:inline-flex;align-items:center;gap:7px;cursor:pointer}
+.chip i{width:12px;height:12px;border-radius:3px;background:var(--c)}
+.chip[aria-pressed=false]{color:#A3A9B5}.chip[aria-pressed=false] i{background:#D5D9E0}
+.ctrl .seg{margin-left:auto}
+#chart{position:absolute;inset:0}
+#chart svg{display:block;width:100%;height:100%}
+.ax{font-size:11.5px;fill:var(--muted)}
+.end{font-size:13px;font-weight:700;fill:var(--ink)}
+.line{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.pt{stroke:#fff;stroke-width:2.5}
+.chip .sm{display:none}@media (max-width:620px){.chip .lg{display:none}.chip .sm{display:inline}.chip{font-size:11.5px;padding:4px 9px 4px 7px}}
+#tbl{position:absolute;inset:0;overflow:auto}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head"><div><h1>The totals kept climbing all year</h1><p class="sub">Cumulative counts as FMCSA and DOT reported them on each date</p></div></div>
+  <div class="ctrl" id="chips"><div class="seg" id="view"><button data-v="chart" aria-pressed="true">Chart</button><button data-v="table" aria-pressed="false">Table</button></div></div>
+  <main><div id="chart"></div><div id="tbl" class="hidden"></div></main>
+  <div class="foot"><span>Sources: FMCSA and DOT releases of <a href="https://www.fmcsa.dot.gov/newsroom/trumps-transportation-secretary-sean-p-duffy-cracks-down-illegal-providers-commercial" target="_blank" rel="noopener">Dec. 1, 2025</a>; <a href="https://www.transportation.gov/briefing-room/trumps-transportation-secretary-sean-p-duffy-celebrates-one-year-delivering-american" target="_blank" rel="noopener">May 1</a>, <a href="https://www.fmcsa.dot.gov/newsroom/us-transportation-secretary-duffy-us-homeland-security-secretary-mullin-white-house-fraud" target="_blank" rel="noopener">Aug. 31</a> and <a href="https://www.fmcsa.dot.gov/newsroom/trumps-transportation-department-moves-combat-trucking-fraud-increased-freight-broker" target="_blank" rel="noopener">Dec. 9, 2026</a>; <a href="https://www.federalregister.gov/documents/2026/08/10/2026-16288/english-language-proficiency-out-of-service-criteria" target="_blank" rel="noopener">91 FR 51422</a> (Mar. 19 figure). Values as the agency stated them.</span><a class="brand" href="https://trucksafe.com" target="_blank" rel="noopener">TRUCKSAFE</a></div>
+</div>
+<script src="common.js"></script>
+<script>
+const SRC = {"2025-12-01":"FMCSA release, Dec. 1, 2025","2026-03-19":"ELP proposed rule, 91 FR 51422","2026-05-01":"DOT one-year report, May 1","2026-08-31":"Interagency announcement, Aug. 31","2026-12-09":"FMCSA release, Dec. 9"};
+const series = [
+  {key:"elp", name:"English proficiency out-of-service orders", short:"English proficiency OOS", c:"#2F62B0",
+   pts:[["2026-03-19",19045],["2026-05-01",20000],["2026-08-31",28000],["2026-12-09",34000]]},
+  {key:"cdl", name:"Illegally issued CDLs revoked", short:"CDLs revoked", c:"#D9692B",
+   pts:[["2026-05-01",28000],["2026-08-31",30000],["2026-12-09",31000]]},
+  {key:"tpr", name:"Training providers removed", short:"Training providers removed", c:"#169C86",
+   pts:[["2025-12-01",3000],["2026-05-01",6800],["2026-08-31",8000],["2026-12-09",10000]]}
+];
+const on = Object.fromEntries(series.map(s=>[s.key,true]));
+const D = s => new Date(s+"T12:00:00Z").getTime();
+const dates = [...new Set(series.flatMap(s=>s.pts.map(p=>p[0])))].sort();
+const label = (iso, long) => new Date(iso+"T12:00:00Z").toLocaleDateString("en-US",{month:"short",day:"numeric",year:long?"numeric":undefined,timeZone:"UTC"});
+const chips = document.getElementById("chips");
+series.forEach(s => {
+  const b = TS.h("button",{class:"chip","aria-pressed":"true",style:`--c:${s.c}`},`<i></i><span class="lg">${s.name}</span><span class="sm">${s.short}</span>`);
+  b.addEventListener("click",()=>{ if(on[s.key] && Object.values(on).filter(Boolean).length===1) return; on[s.key]=!on[s.key]; b.setAttribute("aria-pressed",on[s.key]); draw(false); });
+  chips.insertBefore(b, document.getElementById("view"));
+});
+const host = document.getElementById("chart");
+let firstDraw = true;
+function draw(animate) {
+  host.innerHTML = "";
+  const W = host.clientWidth, H = host.clientHeight; if (W < 50 || H < 50) return;
+  const m = {l:42, r: W < 520 ? 50 : 64, t:12, b:26};
+  const x0 = D("2025-11-10"), x1 = D("2026-12-31");
+  const X = v => m.l + (v-x0)/(x1-x0)*(W-m.l-m.r);
+  const Y = v => m.t + (1-v/40000)*(H-m.t-m.b);
+  const svg = TS.s("svg",{viewBox:`0 0 ${W} ${H}`,role:"img","aria-label":"Line chart of cumulative FMCSA enforcement totals in 2026"});
+  host.append(svg);
+  for (let v=0; v<=40000; v+=10000) {
+    svg.append(TS.s("line",{x1:m.l,x2:W-m.r,y1:Y(v),y2:Y(v),stroke:v?"#E3E6EC":"#C9CED8","stroke-width":1}));
+    svg.append(TS.s("text",{x:m.l-8,y:Y(v)+4,"text-anchor":"end",class:"ax"}, v? v/1000+"K":"0"));
+  }
+  const ticks = W < 520 ? ["2025-12-01","2026-04-01","2026-08-01","2026-12-01"] : ["2025-12-01","2026-02-01","2026-04-01","2026-06-01","2026-08-01","2026-10-01","2026-12-01"];
+  ticks.forEach(t => svg.append(TS.s("text",{x:X(D(t)),y:H-6,"text-anchor":"middle",class:"ax"}, new Date(t+"T12:00:00Z").toLocaleDateString("en-US",{month:"short",year:"2-digit",timeZone:"UTC"}).replace(" ", " '"))));
+  const cross = TS.s("line",{y1:m.t,y2:H-m.b,stroke:"#1A2540","stroke-width":1,"stroke-dasharray":"3 3",opacity:0});
+  svg.append(cross);
+  const ends = [];
+  series.filter(s=>on[s.key]).forEach(s => {
+    const d = s.pts.map((p,i)=>(i?"L":"M")+X(D(p[0]))+","+Y(p[1])).join("");
+    const path = TS.s("path",{d,class:"line",stroke:s.c});
+    svg.append(path);
+    if (animate) { const L = Math.ceil(path.getTotalLength())+2; path.style.strokeDasharray = L; path.style.strokeDashoffset = L; requestAnimationFrame(()=>requestAnimationFrame(()=>{ path.style.transition="stroke-dashoffset 1.4s cubic-bezier(.3,.7,.2,1)"; path.style.strokeDashoffset = 0; })); }
+    s.pts.forEach((p,i) => {
+      const c = TS.s("circle",{cx:X(D(p[0])),cy:Y(p[1]),r:5.5,fill:s.c,class:"pt"});
+      if (animate) { c.style.opacity=0; c.style.transition=`opacity .3s ${0.25+i*0.3}s`; requestAnimationFrame(()=>requestAnimationFrame(()=>c.style.opacity=1)); }
+      svg.append(c);
+    });
+    const last = s.pts[s.pts.length-1]; ends.push({y:Y(last[1]), v:last[1], x:X(D(last[0]))});
+  });
+  ends.sort((a,b)=>a.y-b.y); for (let i=1;i<ends.length;i++) if (ends[i].y-ends[i-1].y<16) ends[i].y=ends[i-1].y+16;
+  ends.forEach(e => svg.append(TS.s("text",{x:e.x+10,y:e.y+4.5,class:"end"}, TS.fmt(e.v))));
+  // hover layer: snap to nearest reported date
+  const hit = TS.s("rect",{x:m.l,y:0,width:W-m.l-m.r+30,height:H,fill:"transparent"});
+  svg.append(hit);
+  const move = ev => {
+    const r = svg.getBoundingClientRect(), px = (ev.touches?ev.touches[0].clientX:ev.clientX)-r.left;
+    let best = dates[0]; dates.forEach(d=>{ if (Math.abs(X(D(d))-px) < Math.abs(X(D(best))-px)) best=d; });
+    cross.setAttribute("x1",X(D(best))); cross.setAttribute("x2",X(D(best))); cross.setAttribute("opacity",.5);
+    const rows = series.filter(s=>on[s.key]).map(s=>{ const p=s.pts.find(p=>p[0]===best); return p?`<div class="row"><span class="sw" style="background:${s.c}"></span>${s.short}: <b style="font-size:13px">${TS.fmt(p[1])}</b></div>`:""; }).join("");
+    if (!rows) { TS.hideTip(); return; }
+    const top = Math.min(...series.filter(s=>on[s.key]).map(s=>{const p=s.pts.find(p=>p[0]===best);return p?Y(p[1]):H;}));
+    TS.showTip(`<div class="k">${label(best,true)}</div>${rows}<div style="color:#AEB8CC;font-size:11px;margin-top:3px">${SRC[best]}</div>`, r.left+X(D(best)), r.top+top);
+  };
+  hit.addEventListener("mousemove",move); hit.addEventListener("touchstart",move,{passive:true}); hit.addEventListener("touchmove",move,{passive:true});
+  hit.addEventListener("mouseleave",()=>{cross.setAttribute("opacity",0);TS.hideTip();});
+}
+function table() {
+  const t = TS.h("table",{class:"data"});
+  t.innerHTML = `<thead><tr><th>Reported</th>${series.map(s=>`<th>${s.short}</th>`).join("")}</tr></thead><tbody>${dates.map(d=>`<tr><td>${label(d,true)}</td>${series.map(s=>{const p=s.pts.find(p=>p[0]===d);return `<td>${p?TS.fmt(p[1]):"·"}</td>`;}).join("")}</tr>`).join("")}</tbody>`;
+  document.getElementById("tbl").append(t);
+}
+table();
+TS.seg(document.getElementById("view"), v => { document.getElementById("chart").classList.toggle("hidden", v!=="chart"); document.getElementById("tbl").classList.toggle("hidden", v!=="table"); document.querySelectorAll(".chip").forEach(c=>c.classList.toggle("hidden", v!=="chart")); if (v==="chart") draw(false); });
+addEventListener("resize", () => draw(false));
+draw(false); host.innerHTML="";
+TS.onVisible(host, instant => draw(!instant));
+</script>
+</body>
+</html>
