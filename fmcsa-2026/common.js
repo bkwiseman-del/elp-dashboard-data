@@ -57,9 +57,10 @@ const TS = (() => {
   }
   function countUp(el, to, ms = 1300, prefix = "", suffix = "") {
     if (reduced) { el.textContent = prefix + fmt(to) + suffix; return; }
-    const t0 = performance.now();
+    let t0 = null;
     const step = t => {
-      const p = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - p, 3);
+      if (t0 === null) t0 = t;
+      const p = Math.min(1, Math.max(0, (t - t0) / ms)), e = 1 - Math.pow(1 - p, 3);
       el.textContent = prefix + fmt(to * e) + suffix;
       if (p < 1) requestAnimationFrame(step);
     };
