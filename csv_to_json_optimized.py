@@ -24,6 +24,8 @@ from datetime import datetime
 from collections import defaultdict
 import sys
 
+from elp_ledger import (load_ledger, save_ledger, load_legacy, reconcile, LEGACY_FILE)
+
 # File names
 INSPECTIONS_FILE = "inspections.csv"
 VIOLATIONS_FILE = "violations.csv"
@@ -93,134 +95,80 @@ def load_elp_violations(filename):
         print(f"✗ Error reading {filename}: {e}")
         sys.exit(1)
 
-def process_inspections(filename, elp_inspection_ids):
+def parse_date(date_str):
+    """Parse the date formats FMCSA has used. Returns a datetime or None."""
+    date_str = str(date_str or "").strip()
+    for value, fmt in ((date_str[:8], "%Y%m%d"), (date_str[:10], "%Y-%m-%d"),
+                       (date_str.upper(), "%d-%b-%y"), (date_str, "%m/%d/%Y")):
+        try:
+            return datetime.strptime(value, fmt)
+        except ValueError:
+            continue
+    return None
+
+
+def load_inspections(filename, elp_violations):
     """
-    Process inspections CSV - only those with ELP violations
-    This dataset has state data built-in!
+    Read the inspections CSV (which has state data built in).
+    Returns (records for 2025+ ELP inspections, every DOT number in the file).
     """
     print(f"\nLoading inspections from {filename}...")
-    
+    records, dots, count, skipped = {}, set(), 0, 0
+    try:
+        with open(filename, 'r', encoding='utf-8') as f:
+            for row in csv.DictReader(f):
+                count += 1
+                dot = (row.get('dot_number') or row.get('DOT_NUMBER') or '').strip()
+                if dot:
+                    dots.add(dot)
+                inspection_id = row.get('inspection_id') or row.get('INSPECTION_ID')
+                viol = elp_violations.get(inspection_id)
+                if not viol:
+                    continue
+                state = row.get('report_state') or row.get('REPORT_STATE')
+                insp_date = parse_date(row.get('insp_date') or row.get('INSP_DATE'))
+                if not state or not insp_date:
+                    skipped += 1
+                    continue
+                if insp_date.year < 2025:
+                    continue
+                records[inspection_id] = {
+                    "inspection_id": inspection_id,
+                    "state": state,
+                    "report_number": (row.get('report_number') or row.get('REPORT_NUMBER') or '').strip(),
+                    "dot_number": dot,
+                    "insp_date": insp_date.strftime("%Y%m%d"),
+                    "total": viol["total"],
+                    "oos": viol["oos"],
+                }
+    except FileNotFoundError:
+        print(f"✗ Error: Could not find {filename}")
+        sys.exit(1)
+    print(f"✓ Scanned {count:,} inspections, matched {len(records):,} with ELP violations")
+    if skipped:
+        print(f"  ⚠ Skipped {skipped:,} due to missing data")
+    return records, dots
+
+
+def aggregate(ledger, legacy):
+    """Roll the ledger plus pre-ledger legacy counts up to month and state."""
     monthly_data = defaultdict(lambda: {"oos": 0, "all": 0})
     state_data = defaultdict(lambda: {"oos": 0, "all": 0})
     state_monthly = defaultdict(lambda: defaultdict(lambda: {"oos": 0, "all": 0}))
-    
-    total_oos = 0
-    total_all = 0
-    matched = 0
-    skipped = 0
-    
-    try:
-        with open(filename, 'r', encoding='utf-8') as f:
-            reader = csv.DictReader(f)
-            count = 0
-            
-            for row in reader:
-                count += 1
-                
-                try:
-                    # Check if this inspection is an ELP violation
-                    inspection_id = row.get('INSPECTION_ID') or row.get('inspection_id')
-                    if inspection_id not in elp_inspection_ids:
-                        continue
-                    
-                    matched += 1
-                    
-                    # Get state (built-in to this dataset!)
-                    state = row.get('REPORT_STATE') or row.get('report_state')
-                    if not state:
-                        skipped += 1
-                        continue
-                    
-                    # Parse date - handle multiple formats
-                    date_str = row.get('INSP_DATE') or row.get('insp_date')
-                    if not date_str:
-                        skipped += 1
-                        continue
-                    
-                    # Try different date formats
-                    date_obj = None
-                    date_str = str(date_str).strip()
-                    
-                    # Try YYYYMMDD format first (most common in this dataset)
-                    if len(date_str) == 8 and date_str.isdigit():
-                        try:
-                            date_obj = datetime.strptime(date_str, "%Y%m%d")
-                        except:
-                            pass
-                    
-                    # Try ISO format (YYYY-MM-DD)
-                    if not date_obj:
-                        try:
-                            date_obj = datetime.fromisoformat(date_str.split("T")[0])
-                        except:
-                            pass
-                    
-                    # Try DD-MMM-YY format (e.g., "26-DEC-23")
-                    if not date_obj:
-                        try:
-                            date_obj = datetime.strptime(date_str.upper(), "%d-%b-%y")
-                        except:
-                            pass
-                    
-                    # Try MM/DD/YYYY format
-                    if not date_obj:
-                        try:
-                            date_obj = datetime.strptime(date_str, "%m/%d/%Y")
-                        except:
-                            pass
-                    
-                    if not date_obj:
-                        skipped += 1
-                        continue
-                    
-                    # Only include 2025 and later
-                    if date_obj.year < 2025:
-                        continue
-                    
-                    year_month = date_obj.strftime("%Y-%m")
-                    
-                    # Count each ELP violation on this inspection (not just 1 per inspection)
-                    viol = elp_inspection_ids[inspection_id]
-                    v_total = viol["total"]
-                    v_oos = viol["oos"]
+    totals = {"oos": 0, "all": 0}
 
-                    monthly_data[year_month]["all"] += v_total
-                    total_all += v_total
-                    state_data[state]["all"] += v_total
-                    state_monthly[state][year_month]["all"] += v_total
+    def add(state, month, oos, total):
+        for bucket in (monthly_data[month], state_data[state], state_monthly[state][month], totals):
+            bucket["oos"] += oos
+            bucket["all"] += total
 
-                    monthly_data[year_month]["oos"] += v_oos
-                    total_oos += v_oos
-                    state_data[state]["oos"] += v_oos
-                    state_monthly[state][year_month]["oos"] += v_oos
-                    
-                    if matched % 5000 == 0:
-                        print(f"  Processed {matched:,} ELP inspections...")
-                
-                except Exception as e:
-                    skipped += 1
-                    continue
-                
-                if count % 100000 == 0:
-                    print(f"  Scanned {count:,} inspections...")
-        
-        print(f"✓ Scanned {count:,} total inspections")
-        print(f"✓ Matched {matched:,} ELP inspections")
-        print(f"  • {total_oos:,} OOS violations")
-        print(f"  • {total_all:,} total violations")
-        if skipped > 0:
-            print(f"  ⚠ Skipped {skipped:,} due to missing data")
-        
-    except FileNotFoundError:
-        print(f"✗ Error: Could not find {filename}")
-        print(f"  Make sure you've downloaded the Vehicle Inspection File CSV")
-        print(f"  and renamed it to {filename}")
-        sys.exit(1)
-    except Exception as e:
-        print(f"✗ Error reading {filename}: {e}")
-        sys.exit(1)
-    
-    return monthly_data, state_data, state_monthly, total_oos, total_all
+    for r in ledger.values():
+        add(r["state"], f"{r['insp_date'][:4]}-{r['insp_date'][4:6]}", r["oos"], r["total"])
+    for state, months in legacy["counts"].items():
+        for ym, c in months.items():
+            if c["all"] or c["oos"]:
+                add(state, f"{ym[:4]}-{ym[4:]}", c["oos"], c["all"])
+    return monthly_data, state_data, state_monthly, totals["oos"], totals["all"]
 
 def calculate_biggest_movers(state_monthly, sorted_months):
     """Calculate states with biggest month-over-month changes
@@ -358,12 +306,16 @@ def main():
         print("\n✗ No ELP violations found. Check your violations CSV.")
         sys.exit(1)
     
-    # Step 2: Process inspections (with state data built-in!)
-    monthly_data, state_data, state_monthly, total_oos, total_all = process_inspections(
-        INSPECTIONS_FILE, 
-        elp_inspection_ids
-    )
-    
+    # Step 2: Read today's inspections, then merge them into the ledger
+    current, dots_in_file = load_inspections(INSPECTIONS_FILE, elp_inspection_ids)
+    fmcsa_oos = sum(r["oos"] for r in current.values())
+    ledger, legacy = load_ledger(), load_legacy()
+    stats = reconcile(ledger, current, dots_in_file, legacy)
+    print(f"✓ Ledger: {len(ledger):,} inspections {stats}")
+
+    monthly_data, state_data, state_monthly, total_oos, total_all = aggregate(ledger, legacy)
+    print(f"  • {fmcsa_oos:,} OOS in FMCSA's file today, {total_oos:,} including retained records")
+
     if total_all == 0:
         print("\n✗ No inspections matched. Check your data.")
         sys.exit(1)
@@ -377,7 +329,12 @@ def main():
     # Generate JSON
     result = generate_json(monthly_data, state_data, state_monthly, total_oos, total_all)
     
+    result["fmcsa_current_oos"] = fmcsa_oos
+    
     # Save
+    save_ledger(ledger)
+    with open(LEGACY_FILE, 'w') as f:
+        json.dump(legacy, f, indent=1, sort_keys=True)
     print(f"\nSaving to {OUTPUT_FILE}...")
     with open(OUTPUT_FILE, 'w') as f:
         json.dump(result, f, indent=2)

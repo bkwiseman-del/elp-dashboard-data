@@ -49,10 +49,10 @@ jobs:
         # Filter: INSP_DATE >= 2025-01-01
         # Limit raised from 5M to 10M (Oct 2026: ~22 months of inspections
         # at ~3.5M/year was approaching the 5M cap).
-        # Only select the 3 columns csv_to_json_optimized.py reads (Nov 2026:
+        # Only select the columns csv_to_json_optimized.py reads (Nov 2026:
         # the full-width file had grown to ~2.4GB and FMCSA was dropping the
         # connection mid-download; selecting columns makes it ~17x smaller).
-        curl --fail --retry 5 --retry-all-errors --retry-delay 30 -o inspections.csv "https://data.transportation.gov/resource/fx4q-ay7w.csv?\$select=inspection_id,report_state,insp_date&\$where=insp_date%20%3E=%20%272025-01-01T00:00:00%27&\$limit=10000000"
+        curl --fail --retry 5 --retry-all-errors --retry-delay 30 -o inspections.csv "https://data.transportation.gov/resource/fx4q-ay7w.csv?\$select=inspection_id,report_number,report_state,dot_number,insp_date&\$where=insp_date%20%3E=%20%272025-01-01T00:00:00%27&\$limit=10000000"
         INSP_LINES=$(wc -l < inspections.csv)
         echo "Inspections CSV downloaded: $INSP_LINES lines"
         if [ "$INSP_LINES" -ge 9999999 ]; then
@@ -94,7 +94,7 @@ jobs:
       run: |
         git config --local user.email "github-actions[bot]@users.noreply.github.com"
         git config --local user.name "github-actions[bot]"
-        git add elp_data.json
+        git add elp_data.json elp_ledger.csv elp_legacy.json
         git commit -m "Auto-update ELP data - $(date +'%Y-%m-%d')"
         git push
         
